@@ -1,0 +1,15 @@
+{
+  "name": "omnicore",
+  "owner": { "name": "eOn Software" },
+  "metadata": {
+    "description": "Claude Code plugins for building on OmniCore."
+  },
+  "plugins": [
+    {
+      "name": "omnicore",
+      "source": "./plugins/omnicore",
+      "description": "The omnicore MCP server and skills for querying and designing an OmniCore database.",
+      "category": "database"
+    }
+  ]
+}
