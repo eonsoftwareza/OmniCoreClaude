@@ -8,7 +8,7 @@
     {
       "name": "omnicore",
       "source": "./plugins/omnicore",
-      "description": "The omnicore MCP server and skills for querying and designing an OmniCore database.",
+      "description": "The omnicore MCP server and skills for reading and querying an OmniCore database, moving solutions, and building custom plugins and web parts.",
       "category": "database"
     }
   ]

@@ -1,14 +1,20 @@
 # OmniCoreClaude
 
 Claude skills and MCP for OmniCore: a Claude Code plugin marketplace with the **omnicore** plugin, which bundles the
-`omnicore-mcp` server and four skills.
+`omnicore-mcp` server and five skills.
 
 | Skill | Teaches Claude |
 |---|---|
+| `omnicore-read-schema` | Reading perspectives, fields, option sets, relationships, views, forms and dashboards with occtl, and explaining them. |
 | `omnicore-query` | Turning questions into queries and aggregates, the filter grammar, and reading results. |
-| `omnicore-schema-design` | Fields, types, option sets, perspectives and relationships, and the order to apply them. |
-| `omnicore-views-forms-dashboards` | View, form and dashboard JSON, layouts, web parts, data sources and connections. |
 | `omnicore-solutions` | Choosing what goes in a solution, exporting, importing and reading the outcomes. |
+| `omnicore-webpart-dev` | Building a custom web part: `occtl webpart new`, the SDK, settings and connections, the harness, tests, packing and installing the `.owp`. |
+| `omnicore-plugin-dev` | Building a custom plugin in C#: triggers, background processes, header transformers, workflow nodes, unit tests with a fake context, building and installing the `.opl`. |
+
+The two `-dev` skills need Node.js (web parts) or the .NET 10 SDK (plugins) on the developer's machine.
+
+OmniCore's Rocket agent has two skills of its own, for schema design and for views, forms and dashboards. They stage
+changes in Rocket, which a Claude session can't reach, so they live only in the OmniCore repository, under `skills/`.
 
 ## Before you start
 
