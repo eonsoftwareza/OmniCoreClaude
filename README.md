@@ -8,7 +8,7 @@ Claude skills and MCP for OmniCore: a Claude Code plugin marketplace with the **
 | `omnicore-read-schema` | Reading perspectives, fields, option sets, relationships, views, forms and dashboards with occtl, and explaining them. |
 | `omnicore-query` | Turning questions into queries and aggregates, the filter grammar, and reading results. |
 | `omnicore-solutions` | Choosing what goes in a solution, exporting, importing and reading the outcomes. |
-| `omnicore-webpart-dev` | Building a custom web part: `occtl webpart new`, the SDK, settings and connections, the harness, tests, packing and installing the `.owp`. |
+| `omnicore-webpart-dev` | Building a custom web part (a dashboard part, a form component or a view type): `occtl webpart new`, the SDK, settings and connections, form components' `context.entities` for related records, the harness, tests, packing and installing the `.owp`. |
 | `omnicore-plugin-dev` | Building a custom plugin in C#: triggers, background processes, header transformers, workflow nodes, unit tests with a fake context, building and installing the `.opl`. |
 
 The two `-dev` skills need Node.js (web parts) or the .NET 10 SDK (plugins) on the developer's machine.

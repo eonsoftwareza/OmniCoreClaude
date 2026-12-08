@@ -1,13 +1,26 @@
 ---
 name: omnicore-webpart-dev
-description: Build a custom OmniCore web part (a dashboard building block) from scratch - make the project with `occtl webpart new`, write the part as a custom element against the web part SDK (@eon.software/omnicore-webpart-sdk), describe its settings with a JSON Schema, declare its connections, run it in the harness, test it with vitest, then validate, pack it as an .owp and install it. Use when someone wants a new kind of chart, tile, list or widget on an OmniCore dashboard, asks to bootstrap, scaffold or start a web part project, or has a web part that won't validate, pack, upload or render.
+description: Build a custom OmniCore web part from scratch - a dashboard tile, a form component (a control on an entity's form that can read and change related entities through context.entities) or a view type - make the project with `occtl webpart new`, write the part as a custom element against the web part SDK (@eon.software/omnicore-webpart-sdk), describe its settings with a JSON Schema, declare its connections, run it in the harness, test it with vitest, then validate, pack it as an .owp and install it. Use when someone wants a new kind of chart, tile, list or widget on an OmniCore dashboard, a custom control or board on a form, or a custom way to show a view; asks to bootstrap, scaffold or start a web part project; or has a web part that won't validate, pack, upload or render.
 ---
 
 # Building an OmniCore web part
 
-A **web part** is a custom element that a dashboard places in a zone. A **package** is a folder with a manifest,
-`webparts.json`, and the files it names. Packed, it's an `.owp` (a zip) that a System Admin installs. Its parts then
-appear in the dashboard designer's palette. OmniCore's own charts are built the same way.
+A **web part** is a custom element that OmniCore hosts. A **package** is a folder with a manifest, `webparts.json`,
+and the files it names. Packed, it's an `.owp` (a zip) that a System Admin installs. OmniCore's own charts are built
+the same way.
+
+A part's `kind` in the manifest says where it goes:
+
+| `kind` | Goes on | Gets |
+|---|---|---|
+| `dashboard` (the default) | A dashboard tile, from the dashboard designer's palette | Data sources and connections to other parts. |
+| `form` | An entity's form, from the form designer | The entity being edited, `setValue`, and **`context.entities`** to query and update other entities, such as related records. |
+| `view` | A view, as its **Type** instead of the grid | The view's fields and entities, `page` and `open`. |
+
+Pick the kind first. Something about **one record and its related records** (a sprint's board, a company's
+pipeline) is a form component; a **summary across records** is a dashboard part; a **different way to list a view's
+rows** (cards, a map) is a view type. This page walks through a dashboard part; form components and view types differ
+in their context, tests and placing, covered in [references/components.md](references/components.md).
 
 The path, in order: **make → write → describe settings → harness → test → validate and pack → install → place**.
 
@@ -49,6 +62,10 @@ change.
 To add a second part to the package, add its `.js`, `.css` and `.config.schema.json` to `package/` and a second entry
 to `webParts` in the manifest. occtl makes one part per project.
 
+For a form component or view type, start from the scaffold and change it: set `"kind": "form"` (or `"view"`) on the
+manifest entry, remove `provides`, `consumes` and `size`, and rewrite the part against its context (see
+[references/components.md](references/components.md)).
+
 ## 2. Write the part
 
 The module exports a class per part. The host defines the element under the manifest's `element`, sets `context` once,
@@ -74,7 +91,9 @@ The scaffold's part shows the lifecycle to keep: subscribe to data in `connected
 `resized({ width, height })` and `static migrateConfig(config, fromVersion)`.
 
 What the context offers (data sources, `provide`, `consume`, `emit`, `navigate`, `notify`, `proxy`…) is in
-[references/context.md](references/context.md).
+[references/context.md](references/context.md). A form component's `entity`, `setValue`, `entityChanged` and
+`entities.query` / `entities.update`, and a view type's `data`, `page` and `open`, are in
+[references/components.md](references/components.md).
 
 ## 3. Settings, connections and the manifest
 
@@ -94,7 +113,8 @@ npm run harness           # http://localhost:5175
 
 It lays out `package/harness.json`: static data sources, instances with their config, and connections. It shows view
 and edit modes, and a **Bus** panel with every provided value and event. Files are served uncached: edit and reload.
-Update `harness.json` whenever you add a setting or an endpoint, so the harness exercises it. Add `--port <n>` to
+Update `harness.json` whenever you add a setting or an endpoint, so the harness exercises it. Form components and
+view types go in its `forms` and `views`, and the other entities a form component reads in `entities`. Add `--port <n>` to
 `omnicore-webparts serve` if 5175 is taken.
 
 ## 5. Test it
@@ -114,6 +134,10 @@ t.dispose();
 `feed` drives consumer endpoints. `provided` and `events` read what the part shared. `setConfig` and `setParameter`
 act as the designer would. A `proxy` option answers proxied calls and `proxyCalls` records them. Add a test for every
 setting, endpoint and empty or error state you add.
+
+Form components use `testFormComponent` (with an `entities` list for `context.entities`, and `t.entities.calls` to
+check queries and saves), and view types `testViewComponent`: see
+[references/components.md](references/components.md#testing).
 
 ## 6. Validate and pack
 
@@ -156,7 +180,11 @@ in, fill in its settings form, connect its endpoints, and save. Through the API 
 ```
 
 Read an existing dashboard with the omnicore MCP server's `list_definitions` and `get_definition` to see its data
-sources and connections before adding a part to it. A solution (`.ocs`) carries custom web part packages to other
+sources and connections before adding a part to it.
+
+A **form component** is placed in the maker's form designer, where installed components are listed beside the fields;
+a **view type** is chosen as a view's **Type** in the view editor. occtl only reads forms and views, so both are
+placed in the maker site. A solution (`.ocs`) carries custom web part packages to other
 servers: the omnicore-solutions skill covers that.
 
 ## Working with the user
@@ -165,5 +193,8 @@ servers: the omnicore-solutions skill covers that.
   dashboards use the package.
 - Start from the scaffold and change it. Don't hand-write a package from nothing unless asked.
 - Use the omnicore MCP tools (`describe_schema`, `list_dashboards`, `run_dashboard_data`) to see the real data a part
-  will get, and put rows of the same shape in `harness.json` and the tests.
+  will get, and put rows of the same shape in `harness.json` and the tests. For a form component, read the
+  perspectives and their reference fields (the omnicore-read-schema skill) to know what `entities.query` should ask for.
+- A form component's `entities.update` saves other entities **straight away**, as the user. Say so when proposing one,
+  pass `_version` on every update, and put the change back on screen when a save is refused.
 - Finish with `npm test`, `npm run validate` and `npm run pack` all passing, and say where the `.owp` is.

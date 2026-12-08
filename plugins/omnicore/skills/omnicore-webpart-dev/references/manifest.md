@@ -36,6 +36,8 @@
 | `version` | `major.minor.patch`. Each version is installed alongside the others. |
 | `publisher` | Lower-case letters and digits. Prefixes every web part id (`contoso.`) and element (`contoso-`). |
 | `webParts[].id` | Unique across **every** installed package. |
+| `webParts[].kind` | `dashboard` (the default), `form` or `view`. Form components and view types can't have `provides` or `consumes`. See [components.md](components.md). |
+| `webParts[].rows` | View types only: `paged` (the default) or `all`. |
 | `webParts[].module`, `export` | The file (relative, `/` separators) and the exported class. |
 | `webParts[].element` | A valid custom element name starting with `<publisher>-`. The host defines it. |
 | `webParts[].configSchema` | JSON Schema for the settings form. |
@@ -67,6 +69,8 @@
 - `"x-omnicore-widget": "datasource"` gives a picker of the dashboard's data sources.
 - `"x-omnicore-widget": "column"` with `"x-omnicore-dependsOn": "<property>"` gives a picker of that data source's
   columns.
+- `"x-omnicore-widget": "field"` gives a picker of the form's perspective fields (a form component) or the view's
+  selected fields (a view type).
 - The part reads the saved values as `this.context.config`.
 
 ## Endpoints and connections
@@ -108,4 +112,5 @@ Only for `npm run harness`, never packed:
 }
 ```
 
-Without a `harness.json`, the harness shows each part once with no settings.
+Without a `harness.json`, the harness shows each part once with no settings. Form components and view types go in
+`forms` and `views`, and a form component's other entities in `entities`: see [components.md](components.md#in-the-harness).

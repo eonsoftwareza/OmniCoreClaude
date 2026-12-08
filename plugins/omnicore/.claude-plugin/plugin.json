@@ -1,6 +1,6 @@
 {
   "name": "omnicore",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Work with an OmniCore database from Claude: the omnicore MCP server (schema, queries, aggregates, views and dashboards, as the signed-in occtl user) and skills for reading the schema and designs, querying, solutions, and building custom plugins and web parts.",
   "author": { "name": "eOn Software" },
   "repository": "https://github.com/eonsoftwareza/OmniCoreClaude",
